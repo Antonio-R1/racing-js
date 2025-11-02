@@ -1,6 +1,10 @@
 # Racing JS
 a 3D browser game
 
+## How to Run
+1. Run the server: `python server.py`
+2. Open your browser and go to `http://localhost:8000`
+
 ## Games
 
 ### Flight Over the Mountains
