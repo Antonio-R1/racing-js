@@ -940,26 +940,20 @@ class Car extends Vehicle {
          return this.wheelRevsPerSecond[wheelIndex]*2*Math.PI*this.wheelRadius;
       }
 
-      let speed = this._getWheelGroundSpeed (wheelIndex);
-      let skidInfo = this.raycastVehicle.getWheelInfo(wheelIndex).get_m_skidInfo();
-
-      this.wheelRevsPerSecond[wheelIndex] = (1.0-skidInfo)*this.wheelRevsPerSecond[wheelIndex]+
-                                            skidInfo*speed/(2*Math.PI*this.wheelRadius);
-      speed = this.wheelRevsPerSecond[wheelIndex]*2*Math.PI*this.wheelRadius;
-
-      if (document.getElementById("span_front_wheel_left_speed") && wheelIndex===this.FRONT_LEFT_WHEEL) {
-         span_front_wheel_left_speed.innerHTML = this.wheelRevsPerSecond[wheelIndex];
-      }
-      if (document.getElementById("span_front_wheel_left_skid_info") && wheelIndex===this.FRONT_LEFT_WHEEL) {
-         span_front_wheel_left_skid_info.innerHTML = skidInfo;
-      }
-      if (document.getElementById("span_front_wheel_right_speed") && wheelIndex===this.FRONT_RIGHT_WHEEL) {
-         span_front_wheel_right_speed.innerHTML = this.wheelRevsPerSecond[wheelIndex];
-      }
-      if (document.getElementById("span_front_wheel_right_skid_info") && wheelIndex===this.FRONT_RIGHT_WHEEL) {
-         span_front_wheel_right_skid_info.innerHTML = skidInfo;
-      }
-
+      // The speed of the car in its local z-direction, computed like
+      // in the original car without the wheel spin simulation:
+      // "getLocalVelocity" cannot be used here anymore, because it
+      // now also includes the tangential velocity of the passed point
+      // for the wheel spin simulation.
+      let linearVelocity = this.rigidBody.getLinearVelocity ();
+      this.velocity.set (linearVelocity.x(), linearVelocity.y(), linearVelocity.z());
+      let localVelocity = this._localVelocity;
+      localVelocity.copy (this.velocity);
+      let length = this.velocity.length ();
+      localVelocity.transformDirection (this._matrix4d.copy(this.matrixWorld).invert());
+      localVelocity.multiplyScalar (length);
+      let speed = localVelocity.z;
+      this.wheelRevsPerSecond[wheelIndex]= speed/(2*Math.PI*this.wheelRadius);
       return speed;
    }
 
@@ -1032,8 +1026,13 @@ class Car extends Vehicle {
       if (this.arrowDown) {
          this.throttle = 0;
          this.brakesTorque += 1000*interval;
-         if (this.brakesTorque > this.maxBrakeTorque)  {
-//            this.brakesTorque = this.maxBrakeTorque;
+         // Only the wheel spin simulation works with the unclamped
+         // brakes torque, whose anti-lock braking system limits the
+         // braking force. The simple model applies the torque
+         // directly to the chassis, so it needs the clamped torque,
+         // otherwise the car brakes too much.
+         if (!this.wheelSpinSimulation && this.brakesTorque > this.maxBrakeTorque)  {
+            this.brakesTorque = this.maxBrakeTorque;
          }
       }
       else {
