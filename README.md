@@ -1,6 +1,11 @@
 # Racing JS
 a 3D browser game
 
+The [src](https://github.com/Antonio-R1/racing-js/tree/main/src) folder contains the original implentation withou any AI generated code,
+the game can be played on <https://antonio-r1.github.io/racing-js/>,
+the multiplayer game race can be found in the [src_multiplayer](https://github.com/Antonio-R1/racing-js/tree/main/src) folder,
+the game can be played on <https://antonio-r1.github.io/racing-js/multiplayer>.
+
 ## Games
 
 ### Flight Over the Mountains
@@ -49,6 +54,9 @@ The game can be paused by pressing P.
 
 ## Engine sound
 - https://github.com/Antonio-R1/engine-sound-generator
+
+## Deploy on github pages
+`git subtree push --prefix src origin gh-pages`
 
 ## Third party software used in this game
 - [Three.js](https://github.com/mrdoob/three.js)
